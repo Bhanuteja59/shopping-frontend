@@ -22425,6 +22425,106 @@ if (typeof module !== 'undefined' && module.exports) {
 // MAIN APPLICATION - E-COMMERCE FUNCTIONALITY
 // ========================================
 
+
+        // ====== ADD TO CART MODAL ======
+        const AddToCartModal = {
+            init() {
+                if(document.getElementById('cartSuccessModal')) return;
+                
+                // Inject CSS
+                const style = document.createElement('style');
+                style.innerHTML = `
+                    .cart-success-modal {
+                        position: fixed;
+                        inset: 0;
+                        background: rgba(0,0,0,0.6);
+                        backdrop-filter: blur(4px);
+                        z-index: 1060;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        opacity: 0;
+                        visibility: hidden;
+                        transition: all 0.3s ease;
+                    }
+                    .cart-success-modal.active {
+                        opacity: 1;
+                        visibility: visible;
+                    }
+                    .cart-success-content {
+                        background: white;
+                        width: 90%;
+                        max-width: 400px;
+                        border-radius: 16px;
+                        padding: 24px;
+                        transform: scale(0.9);
+                        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+                        text-align: center;
+                        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+                    }
+                    .cart-success-modal.active .cart-success-content {
+                        transform: scale(1);
+                    }
+                    .cart-success-icon {
+                        width: 60px;
+                        height: 60px;
+                        background: #d4edda;
+                        color: #155724;
+                        border-radius: 50%;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        font-size: 30px;
+                        margin: 0 auto 16px;
+                    }
+                    .cart-success-buttons {
+                        display: flex;
+                        gap: 12px;
+                        margin-top: 24px;
+                    }
+                `;
+                document.head.appendChild(style);
+                
+                // Inject HTML
+                const modal = document.createElement('div');
+                modal.id = 'cartSuccessModal';
+                modal.className = 'cart-success-modal';
+                modal.innerHTML = `
+                    <div class="cart-success-content">
+                        <div class="cart-success-icon"><i class="bi bi-check-lg"></i></div>
+                        <h4 style="margin-bottom: 8px;">Added to Cart!</h4>
+                        <p style="color: #6c757d; margin-bottom: 24px;" id="cartSuccessMessage"></p>
+                        <div class="cart-success-buttons">
+                            <button class="btn btn-outline" style="flex:1;" onclick="AddToCartModal.close()">Keep Shopping</button>
+                            <a href="cart.html" class="btn btn-primary" style="flex:1;">View Cart</a>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+                
+                // Close on click outside
+                modal.addEventListener('click', (e) => {
+                    if(e.target === modal) this.close();
+                });
+            },
+            
+            show(product) {
+                this.init();
+                document.getElementById('cartSuccessMessage').textContent = `${product.name} has been successfully added to your cart.`;
+                const modal = document.getElementById('cartSuccessModal');
+                modal.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            },
+            
+            close() {
+                const modal = document.getElementById('cartSuccessModal');
+                if(modal) {
+                    modal.classList.remove('active');
+                    document.body.style.overflow = '';
+                }
+            }
+        };
+
 // ====== CART MANAGEMENT ======
 const Cart = {
     items: [],
@@ -22461,7 +22561,7 @@ const Cart = {
 
         this.save();
         this.updateCartCount();
-        Toast.success(`${product.name} added to cart!`);
+        AddToCartModal.show(product);
         return true;
     },
 
